@@ -535,7 +535,6 @@ public class NewJAgenC extends javax.swing.JFrame {
             nombreReal = descripcion; // Si no hay mapeo, usa la original
         }
 
-        // ✅ CORRECCIÓN: Usar el nombre correcto de la columna
         String sql = "SELECT idServicios FROM servicios WHERE Nombre_servicio LIKE ?";
 
         try (java.sql.Connection con = conexion.getConexion(); java.sql.PreparedStatement ps = con.prepareStatement(sql)) {
@@ -818,7 +817,7 @@ public class NewJAgenC extends javax.swing.JFrame {
         if (timer != null) {
             timer.stop();
         }
-        timer = new javax.swing.Timer(3000, e -> siguienteServicio());
+        timer = new javax.swing.Timer(4000, e -> siguienteServicio());
         timer.start();
     }
 
@@ -1421,6 +1420,7 @@ public class NewJAgenC extends javax.swing.JFrame {
             case "Peinados":
                 new NewJCatalogoPeinado().setVisible(true);
                 break;
+                
         }
 
         // Cierra la ventana actual si lo deseas:
