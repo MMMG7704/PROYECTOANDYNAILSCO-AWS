@@ -720,9 +720,12 @@ public class NewJCatalogoPeinado extends javax.swing.JFrame {
 
     private void jMenuItem7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem7ActionPerformed
         // TODO add your handling code here:
-        NewJCatalogoGenerico NewJCatalogoGenerico = new NewJCatalogoGenerico();
-        NewJCatalogoGenerico.setVisible(true);
-        this.dispose(); // cierra la actual
+        ConexionBD conexion = new ConexionBD();
+        NewJCatalogoGenerico generico = new NewJCatalogoGenerico(conexion);
+        generico.setVisible(true);
+        // Cerrar la ventana actual (opcional)
+        this.dispose();
+
     }//GEN-LAST:event_jMenuItem7ActionPerformed
 
     /**

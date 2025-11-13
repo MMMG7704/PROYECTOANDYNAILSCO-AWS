@@ -1,35 +1,135 @@
 package Interfaces;
 
-import javax.swing.ImageIcon;
-import java.awt.Image;
-
 import andynails.ConexionBD;
-import javax.swing.JFrame;
+import java.awt.Image;
+import java.awt.event.ActionEvent;
+import java.sql.*;
+import java.util.*;
+import javax.swing.*;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 /**
- *
  * @author User
  */
 public class NewJCatalogoGenerico extends javax.swing.JFrame {
 
-    ConexionBD conexion;
-    private java.util.List<Integer> preciosBoda= new java.util.ArrayList<>();
-    private java.util.List<Integer> preciosSocial = new java.util.ArrayList<>();
-    private java.util.List<Integer> preciosxv = new java.util.ArrayList<>();
+    private ConexionBD conexion;
+    private ArrayList<CategoriaServicio> serviciosList = new ArrayList<>();
 
-    /**
-     * Creates new form NewJCatalogoMaq
-     */
-    public NewJCatalogoGenerico() {
-        initComponents();
-        conexion = new ConexionBD("andynails");// Inicializo la conexión a la base de datos
-        this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        //iniciarCarruseles();
+    public NewJCatalogoGenerico(ConexionBD conexion) {
+        initComponents(); // usa tu diseño visual de NetBeans
+        this.conexion = conexion;
+        cargarServiciosDesdeBD();
+    }
 
+    // 🔹 Clase interna para manejar los datos de la tabla categoria_servicio
+    private static class CategoriaServicio {
+
+        String nombre;
+        String descripcion;
+        String precio;
+        ImageIcon imagen;
+    }
+
+    // 🔹 Cargar datos desde la base de datos
+    private void cargarServiciosDesdeBD() {
+        serviciosList.clear();
+
+        String sql = """
+            SELECT s.Nombre_servicio, cs.Descripcion, cs.Precio, cs.Imagen_Archivo
+            FROM categoria_servicio cs
+            JOIN servicios s ON cs.idServicios = s.idServicios
+            WHERE s.Nombre_servicio NOT IN ('Uñas', 'Maquillaje', 'Peinado')
+            ORDER BY s.Nombre_servicio
+        """;
+
+        try (Connection conn = conexion.getConexion(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                CategoriaServicio c = new CategoriaServicio();
+                c.nombre = rs.getString("Nombre_servicio");
+                c.descripcion = rs.getString("Descripcion");
+                c.precio = rs.getString("Precio");
+
+                String rutaImagen = rs.getString("Imagen_Archivo");
+                if (rutaImagen != null && !rutaImagen.isEmpty()) {
+                    Image img = new ImageIcon(rutaImagen).getImage()
+                            .getScaledInstance(208, 214, Image.SCALE_SMOOTH);
+                    c.imagen = new ImageIcon(img);
+                }
+
+                serviciosList.add(c);
+            }
+
+            if (!serviciosList.isEmpty()) {
+                actualizarVistaPorCategoria();
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Error al cargar servicios: " + e.getMessage());
+        }
+    }
+
+    // 🔹 Agrupar por categoría y mostrar hasta 3
+    private void actualizarVistaPorCategoria() {
+        Map<String, ArrayList<CategoriaServicio>> grupos = new HashMap<>();
+
+        for (CategoriaServicio c : serviciosList) {
+            grupos.computeIfAbsent(c.nombre, k -> new ArrayList<>()).add(c);
+        }
+
+        ArrayList<ArrayList<CategoriaServicio>> categorias = new ArrayList<>(grupos.values());
+
+        if (categorias.size() > 0) {
+            mostrarServicio(categorias.get(0).get(0), lblImg1, lblDesc1, txtPrecio1);
+        }
+        if (categorias.size() > 1) {
+            mostrarServicio(categorias.get(1).get(0), lblImg2, lblDesc2, txtPrecio2);
+        }
+        if (categorias.size() > 2) {
+            mostrarServicio(categorias.get(2).get(0), lblImg3, lblDesc3, txtPrecio3);
+        }
+
+        iniciarCarruselPorCategoria(categorias);
+    }
+
+    // 🔹 Carrusel automático (sin botones)
+    private void iniciarCarruselPorCategoria(ArrayList<ArrayList<CategoriaServicio>> categorias) {
+        javax.swing.Timer timer = new javax.swing.Timer(4000, (ActionEvent e) -> {
+            for (int i = 0; i < categorias.size() && i < 3; i++) {
+                ArrayList<CategoriaServicio> grupo = categorias.get(i);
+                if (grupo.size() > 1) {
+                    CategoriaServicio primero = grupo.remove(0);
+                    grupo.add(primero);
+                    if (i == 0) {
+                        mostrarServicio(grupo.get(0), lblImg1, lblDesc1, txtPrecio1);
+                    }
+                    if (i == 1) {
+                        mostrarServicio(grupo.get(0), lblImg2, lblDesc2, txtPrecio2);
+                    }
+                    if (i == 2) {
+                        mostrarServicio(grupo.get(0), lblImg3, lblDesc3, txtPrecio3);
+                    }
+                }
+            }
+        });
+        timer.start();
+    }
+
+    // 🔹 Mostrar información en los componentes
+    private void mostrarServicio(CategoriaServicio c, JLabel lblImg, JLabel lblDesc, JLabel lblPrecio) {
+        lblDesc.setText(c.descripcion != null ? c.descripcion : "Sin descripción");
+        lblPrecio.setText(c.precio != null ? "$" + c.precio : "");
+        lblImg.setIcon(c.imagen != null ? c.imagen : null);
+    }
+
+    private void abrirVentanaCita(JLabel lblDesc, JLabel lblPrecio, JLabel lblImg) {
+        String descripcion = lblDesc.getText();
+        String precio = lblPrecio.getText();
+        ImageIcon imagen = (ImageIcon) lblImg.getIcon();
+
+        NewJAgenC ventanaCita = new NewJAgenC(imagen, descripcion, precio);
+        ventanaCita.setVisible(true);
+        this.dispose();
     }
 
     /**
@@ -451,7 +551,6 @@ public class NewJCatalogoGenerico extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
 
-  
     private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
         // TODO add your handling code here:
         //para arir uñas
@@ -485,9 +584,9 @@ public class NewJCatalogoGenerico extends javax.swing.JFrame {
     private void jMenuItem3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem3ActionPerformed
         // TODO add your handling code here:
         //para maquillaje
-        NewJCatalogoGenerico NewJCatalogoMaq = new NewJCatalogoGenerico();
-        NewJCatalogoMaq.setVisible(true);
-        this.dispose(); // cierra la actual
+        NewJCatalogoGenerico catalogo = new NewJCatalogoGenerico(conexion);
+        catalogo.setVisible(true);
+
 
     }//GEN-LAST:event_jMenuItem3ActionPerformed
 
@@ -523,13 +622,7 @@ public class NewJCatalogoGenerico extends javax.swing.JFrame {
     }//GEN-LAST:event_formWindowOpened
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        // TODO add your handling code here:
-        String descripcion = "Peinado XV años";
-        String precio = txtPrecio3.getText();
-        ImageIcon imagen = (ImageIcon) lblImg3.getIcon();
-
-        NewJAgenC ventanaCita = new NewJAgenC(imagen, descripcion, precio);
-        ventanaCita.setVisible(true);
+        abrirVentanaCita(lblDesc3, txtPrecio3, lblImg3);
         this.dispose();
 
 
@@ -540,70 +633,20 @@ public class NewJCatalogoGenerico extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
-        String descripcion = "Peinado Social";
-        String precio = txtPrecio2.getText();
-        ImageIcon imagen = (ImageIcon) lblImg2.getIcon();
-
-        NewJAgenC ventanaCita = new NewJAgenC(imagen, descripcion, precio);
-        ventanaCita.setVisible(true);
+        abrirVentanaCita(lblDesc2, txtPrecio2, lblImg2);
         this.dispose();
 
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
         // TODO add your handling code here:
-       String descripcion = "Maquillaje de boda";
-        String precio = txtPrecio1.getText();
-        ImageIcon imagen = (ImageIcon) lblImg1.getIcon();
-
-        NewJAgenC ventana = new NewJAgenC(imagen, descripcion, precio);
-        ventana.setVisible(true);
+        abrirVentanaCita(lblDesc1, txtPrecio1, lblImg1);
         this.dispose();
- 
     }//GEN-LAST:event_jButton6ActionPerformed
 
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(NewJCatalogoGenerico.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(NewJCatalogoGenerico.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(NewJCatalogoGenerico.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(NewJCatalogoGenerico.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new NewJCatalogoGenerico().setVisible(true);
-            }
-        });
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton3;

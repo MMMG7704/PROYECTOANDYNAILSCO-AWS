@@ -60,10 +60,11 @@ public class NewJCatalogoUñas extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         cargarCategoriasDesdeBD();
-        iniciarCarrusel(); 
+        iniciarCarrusel();
 
     }
-      public void deshabilitarSeleccion() {
+
+    public void deshabilitarSeleccion() {
         // Deshabilitar botones específicos de UÑAS
         if (jButton3 != null) {
             jButton3.setEnabled(false);
@@ -75,9 +76,8 @@ public class NewJCatalogoUñas extends javax.swing.JFrame {
             jButton4.setEnabled(false);
         }
 
-       
     }
-      
+
     private boolean puedeSeleccionar() {
         if (!andynails.SesionUsuario.sesionActiva()) {
             javax.swing.JOptionPane.showMessageDialog(this,
@@ -93,105 +93,110 @@ public class NewJCatalogoUñas extends javax.swing.JFrame {
     }
 
     private void cargarCategoriasDesdeBD() {
-    try (Connection con = ConexionBD.getConnection();
-         PreparedStatement ps = con.prepareStatement(
-            "SELECT Imagen_Archivo, Nombre_categoria, Descripcion, Precio " +
-            "FROM categoria_servicio WHERE idServicios = 1")) {
+        try (Connection con = ConexionBD.getConnection(); PreparedStatement ps = con.prepareStatement(
+                "SELECT Imagen_Archivo, Nombre_categoria, Descripcion, Precio "
+                + "FROM categoria_servicio WHERE idServicios = 1")) {
 
-        ResultSet rs = ps.executeQuery();
+            ResultSet rs = ps.executeQuery();
 
-        francesasList.clear();
-        ballerinaList.clear();
-        cuadradasList.clear();
+            francesasList.clear();
+            ballerinaList.clear();
+            cuadradasList.clear();
 
-        while (rs.next()) {
-            String rutaImagen = rs.getString("Imagen_Archivo");
-            String nombre = rs.getString("Nombre_categoria");
-            String descripcion = rs.getString("Descripcion");
-            String precio = rs.getString("Precio");
+            while (rs.next()) {
+                String rutaImagen = rs.getString("Imagen_Archivo");
+                String nombre = rs.getString("Nombre_categoria");
+                String descripcion = rs.getString("Descripcion");
+                String precio = rs.getString("Precio");
 
-            ImageIcon icon = null;
-            if (rutaImagen != null && !rutaImagen.isEmpty()) {
-                File archivo = new File(rutaImagen);
-                if (archivo.exists()) {
-                    Image img = new ImageIcon(rutaImagen)
-                            .getImage()
-                            .getScaledInstance(208, 214, Image.SCALE_SMOOTH);
-                    icon = new ImageIcon(img);
+                ImageIcon icon = null;
+                if (rutaImagen != null && !rutaImagen.isEmpty()) {
+                    File archivo = new File(rutaImagen);
+                    if (archivo.exists()) {
+                        Image img = new ImageIcon(rutaImagen)
+                                .getImage()
+                                .getScaledInstance(208, 214, Image.SCALE_SMOOTH);
+                        icon = new ImageIcon(img);
+                    }
+                }
+
+                CategoriaServicio c = new CategoriaServicio();
+                c.imagen = icon;
+                c.descripcion = descripcion;
+                c.precio = precio;
+                c.nombre = nombre;
+
+                switch (nombre.toLowerCase().trim()) {
+                    case "francesa":
+                    case "francesas":
+                    case "uñas francesas":
+                        francesasList.add(c);
+                        break;
+                    case "ballerina":
+                    case "uñas ballerina":
+                        ballerinaList.add(c);
+                        break;
+                    case "cuadrada":
+                    case "cuadradas":
+                    case "uñas cuadradas":
+                        cuadradasList.add(c);
+                        break;
                 }
             }
 
-            CategoriaServicio c = new CategoriaServicio();
-            c.imagen = icon;
-            c.descripcion = descripcion;
-            c.precio = precio;
-            c.nombre = nombre;
-
-            switch (nombre.toLowerCase().trim()) {
-                case "francesa":
-                case "francesas":
-                case "uñas francesas":
-                    francesasList.add(c);
-                    break;
-                case "ballerina":
-                case "uñas ballerina":
-                    ballerinaList.add(c);
-                    break;
-                case "cuadrada":
-                case "cuadradas":
-                case "uñas cuadradas":
-                    cuadradasList.add(c);
-                    break;
+            // Mostrar la primera imagen de cada categoría
+            if (!francesasList.isEmpty()) {
+                mostrarCategoria(francesasList.get(0), lblImg1, lblDesc1, txtPrecio1);
             }
+            if (!ballerinaList.isEmpty()) {
+                mostrarCategoria(ballerinaList.get(0), lblImg2, lblDesc2, txtPrecio2);
+            }
+            if (!cuadradasList.isEmpty()) {
+                mostrarCategoria(cuadradasList.get(0), lblImg3, lblDesc3, txtPrecio3);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Error al cargar categorías: " + e.getMessage());
         }
-
-        // Mostrar la primera imagen de cada categoría
-        if (!francesasList.isEmpty()) mostrarCategoria(francesasList.get(0), lblImg1, lblDesc1, txtPrecio1);
-        if (!ballerinaList.isEmpty()) mostrarCategoria(ballerinaList.get(0), lblImg2, lblDesc2, txtPrecio2);
-        if (!cuadradasList.isEmpty()) mostrarCategoria(cuadradasList.get(0), lblImg3, lblDesc3, txtPrecio3);
-
-    } catch (Exception e) {
-        e.printStackTrace();
-        JOptionPane.showMessageDialog(this, "Error al cargar categorías: " + e.getMessage());
     }
-}
 
     private void mostrarCategoria(CategoriaServicio c, JLabel lblImg, JLabel lblDesc, JLabel lblPrecio) {
-    if (c.imagen != null) lblImg.setIcon(c.imagen);
-    lblDesc.setText(c.descripcion);
-    lblPrecio.setText("$" + c.precio);
-}
-
+        if (c.imagen != null) {
+            lblImg.setIcon(c.imagen);
+        }
+        lblDesc.setText(c.descripcion);
+        lblPrecio.setText("$" + c.precio);
+    }
 
     private void iniciarCarrusel() {
-    // Carrusel Francesas
-    Timer tFrancesa = new Timer(4000, e -> {
-        if (!francesasList.isEmpty()) {
-            indiceFrancesa = (indiceFrancesa + 1) % francesasList.size();
-            mostrarCategoria(francesasList.get(indiceFrancesa), lblImg1, lblDesc1, txtPrecio1);
-        }
-    });
-    tFrancesa.start();
+        // Carrusel Francesas
+        Timer tFrancesa = new Timer(4000, e -> {
+            if (!francesasList.isEmpty()) {
+                indiceFrancesa = (indiceFrancesa + 1) % francesasList.size();
+                mostrarCategoria(francesasList.get(indiceFrancesa), lblImg1, lblDesc1, txtPrecio1);
+            }
+        });
+        tFrancesa.start();
 
-    // Carrusel Ballerina
-    Timer tBallerina = new Timer(4000, e -> {
-        if (!ballerinaList.isEmpty()) {
-            indiceBallerina = (indiceBallerina + 1) % ballerinaList.size();
-            mostrarCategoria(ballerinaList.get(indiceBallerina), lblImg2, lblDesc2, txtPrecio2);
-        }
-    });
-    tBallerina.start();
+        // Carrusel Ballerina
+        Timer tBallerina = new Timer(4000, e -> {
+            if (!ballerinaList.isEmpty()) {
+                indiceBallerina = (indiceBallerina + 1) % ballerinaList.size();
+                mostrarCategoria(ballerinaList.get(indiceBallerina), lblImg2, lblDesc2, txtPrecio2);
+            }
+        });
+        tBallerina.start();
 
-    // Carrusel Cuadradas
-    Timer tCuadrada = new Timer(4000, e -> {
-        if (!cuadradasList.isEmpty()) {
-            indiceCuadrada = (indiceCuadrada + 1) % cuadradasList.size();
-            mostrarCategoria(cuadradasList.get(indiceCuadrada), lblImg3, lblDesc3, txtPrecio3);
-        }
-    });
-    tCuadrada.start();
-}
-
+        // Carrusel Cuadradas
+        Timer tCuadrada = new Timer(4000, e -> {
+            if (!cuadradasList.isEmpty()) {
+                indiceCuadrada = (indiceCuadrada + 1) % cuadradasList.size();
+                mostrarCategoria(cuadradasList.get(indiceCuadrada), lblImg3, lblDesc3, txtPrecio3);
+            }
+        });
+        tCuadrada.start();
+    }
 
     private void abrirVentanaCita(JLabel lblDesc, JLabel lblPrecio, JLabel lblImg) {
         String descripcion = lblDesc.getText();
@@ -681,9 +686,12 @@ public class NewJCatalogoUñas extends javax.swing.JFrame {
 
     private void jMenuItem7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem7ActionPerformed
         // TODO add your handling code here:
-        NewJCatalogoGenerico NewJCatalogoGenerico = new NewJCatalogoGenerico();
-        NewJCatalogoGenerico.setVisible(true);
-        this.dispose(); // cierra la actual
+        ConexionBD conexion = new ConexionBD();
+        NewJCatalogoGenerico generico = new NewJCatalogoGenerico(conexion);
+        generico.setVisible(true);
+        this.dispose();
+
+
     }//GEN-LAST:event_jMenuItem7ActionPerformed
 
     /**
