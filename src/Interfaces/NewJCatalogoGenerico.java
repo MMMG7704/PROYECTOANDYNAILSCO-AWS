@@ -245,7 +245,7 @@ public class NewJCatalogoGenerico extends javax.swing.JFrame {
 
         labelCategoria1.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         labelCategoria1.setFont(new java.awt.Font("Arial", 3, 12)); // NOI18N
-        labelCategoria1.setText("Boda");
+        labelCategoria1.setText("Tatuajes");
 
         jButton3.setBackground(new java.awt.Color(255, 204, 255));
         jButton3.setText("Seleccionar");

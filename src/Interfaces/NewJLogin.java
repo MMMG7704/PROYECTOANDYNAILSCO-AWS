@@ -39,29 +39,29 @@ public class NewJLogin extends javax.swing.JFrame {
         conexion = new ConexionBD("andynails");// Inicializo la conexión a la base de datos
         this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-
     }
-    
+
     public class Login {
-    public static int idUsuarioActivo = -1;
-}
+
+        public static int idUsuarioActivo = -1;
+    }
 
     public static String encriptarSHA256(String contraseña) {
-    try {
-        MessageDigest md = MessageDigest.getInstance("SHA-256");
-        byte[] hash = md.digest(contraseña.getBytes());
-        StringBuilder sb = new StringBuilder();
-        for (byte b : hash) {
-            sb.append(String.format("%02x", b));
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] hash = md.digest(contraseña.getBytes());
+            StringBuilder sb = new StringBuilder();
+            for (byte b : hash) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (NoSuchAlgorithmException e) {
+            e.printStackTrace();
+            return null;
         }
-        return sb.toString();
-    } catch (NoSuchAlgorithmException e) {
-        e.printStackTrace();
-        return null;
     }
-}
 
-   public boolean validarUsuario(String correo, String contraseña) {
+    public boolean validarUsuario(String correo, String contraseña) {
         String sql = "SELECT * FROM usuarios WHERE Correo = ? AND Contraseña = ?";
         try (Connection conn = (Connection) ConexionBD.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -76,8 +76,6 @@ public class NewJLogin extends javax.swing.JFrame {
             return false;
         }
     }
-
-   
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -392,65 +390,73 @@ public class NewJLogin extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btniniciarsesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btniniciarsesionActionPerformed
-     String correo = txtcorreoE.getText().trim();
-    String contrasena = new String(txtContraseña.getPassword()).trim();
+        String correo = txtcorreoE.getText().trim();
+        String contrasena = new String(txtContraseña.getPassword()).trim();
 
-    if (correo.isEmpty() || contrasena.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Por favor ingresa correo y contraseña.");
-        return;
-    }
-
-    // Encriptar la contraseña antes de compararla
-    String contrasenaEncriptada = encriptarSHA256(contrasena);
-
-    try {
-        Class.forName("org.mariadb.jdbc.Driver");
-        Connection con = (Connection) DriverManager.getConnection(
-                "jdbc:mariadb://localhost:3307/andynails", "root", "rubi");
-
-        String sql = "SELECT u.idUsuarios, u.Nombre, t.Nombre as rol "
-                   + "FROM Usuarios u "
-                   + "JOIN Tipo_Usuario t ON u.Tipo_Usuario_idTipo_Usuario = t.idTipo_Usuario "
-                   + "WHERE u.Correo = ? AND u.Contraseña = ?";
-
-        PreparedStatement ps = con.prepareStatement(sql);
-        ps.setString(1, correo);
-        ps.setString(2, contrasenaEncriptada); // aquí usamos la contraseña encriptada
-        ResultSet rs = ps.executeQuery();
-
-        if (rs.next()) {
-            int id = rs.getInt("idUsuarios");
-            String nombreUsuario = rs.getString("Nombre");
-            String rol = rs.getString("rol");
-
-            // Iniciar sesión
-            SesionUsuario.iniciarSesion(id, nombreUsuario);
-
-            // Abrir ventana según rol
-            if (rol.equalsIgnoreCase("admin")) {
-                NewJPanelAdministracion adminWindow = new NewJPanelAdministracion();
-                adminWindow.setVisible(true);
-            } else if (rol.equalsIgnoreCase("recepcionista")) {
-                NewJPanelAdministracionRec recWindow = new NewJPanelAdministracionRec();
-                recWindow.setVisible(true);
-            } else if (rol.equalsIgnoreCase("cliente")) {
-                NewJMiscitasCi cliWindow = new NewJMiscitasCi();
-                cliWindow.setVisible(true);
-            }
-
-            this.dispose(); // cerrar login
-
-        } else {
-            JOptionPane.showMessageDialog(this, "Correo o contraseña incorrectos.");
+        if (correo.isEmpty() || contrasena.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Por favor ingresa correo y contraseña.");
+            return;
         }
 
-        rs.close();
-        ps.close();
-        con.close();
+        // Encriptar la contraseña antes de compararla
+        String contrasenaEncriptada = encriptarSHA256(contrasena);
 
-    } catch (Exception e) {
-        JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
-    }
+        try {
+            Class.forName("org.mariadb.jdbc.Driver");
+            Connection con = (Connection) DriverManager.getConnection(
+                    "jdbc:mariadb://localhost:3307/andynails", "root", "rubi");
+
+            String sql = "SELECT u.idUsuarios, u.Nombre, t.Nombre as rol "
+                    + "FROM Usuarios u "
+                    + "JOIN Tipo_Usuario t ON u.Tipo_Usuario_idTipo_Usuario = t.idTipo_Usuario "
+                    + "WHERE u.Correo = ? AND u.Contraseña = ?";
+
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setString(1, correo);
+            ps.setString(2, contrasenaEncriptada); // aquí usamos la contraseña encriptada
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                int id = rs.getInt("idUsuarios");
+                String nombreUsuario = rs.getString("Nombre");
+                String rol = rs.getString("rol"); // ESTE VALOR VIENE EXACTO DE LA BD
+
+                // Guardar sesión
+                SesionUsuario.iniciarSesion(id, nombreUsuario);
+
+                // ---- ABRIR VENTANA SEGÚN EL ROL ----
+                switch (rol.toLowerCase()) {
+                    case "admin":
+                        new NewJPanelAdministracion().setVisible(true);
+                        break;
+
+                    case "recepcionista":
+                        new NewJPanelAdministracionRec().setVisible(true);
+                        break;
+
+                    case "cliente":
+                        new NewJMiscitasCi().setVisible(true);
+                        break;
+
+                    default:
+                        JOptionPane.showMessageDialog(this,
+                                "El usuario tiene un rol no válido: " + rol);
+                        return;
+                }
+
+                this.dispose(); // cerrar login
+
+            } else {
+                JOptionPane.showMessageDialog(this, "Correo o contraseña incorrectos.");
+            }
+
+            rs.close();
+            ps.close();
+            con.close();
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        }
 
     }//GEN-LAST:event_btniniciarsesionActionPerformed
 

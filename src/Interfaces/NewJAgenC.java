@@ -125,8 +125,7 @@ public class NewJAgenC extends javax.swing.JFrame {
         if (!serviciosSeleccionados.isEmpty()) {
             indiceActual = 0;
             mostrarServiciosSeleccionados();
-            timer = new Timer(3000, e -> siguienteServicio());
-            timer.start();
+            iniciarCarrusel(); // SOLO ESTA LÍNEA
         } else {
             jLabel4.setIcon(null);
             label11.setText("No hay servicios seleccionados");
@@ -225,7 +224,7 @@ public class NewJAgenC extends javax.swing.JFrame {
         serviciosSeleccionados.add(new Object[]{imagen, descripcion, precio});
         indiceActual = serviciosSeleccionados.size() - 1;
         mostrarServiciosSeleccionados();
-
+        iniciarCarrusel();
     }
 
     private void actualizarFecha() {
@@ -617,6 +616,10 @@ public class NewJAgenC extends javax.swing.JFrame {
             } else {
                 throw new SQLException("No se pudo obtener el ID de la cita creada");
             }
+            
+            
+            
+            
 
             // 2. INSERTAR SERVICIOS DE LA CITA - CORREGIDO PARA EVITAR DUPLICADOS
             String sqlServicios = "INSERT INTO cita_has_servicios (idCita, idServicios, Pago_idPago, Monto_anticipo) VALUES (?, ?, ?, ?)";
@@ -814,17 +817,28 @@ public class NewJAgenC extends javax.swing.JFrame {
     }
 
     private void iniciarCarrusel() {
+        // Detener el timer anterior si existe
         if (timer != null) {
             timer.stop();
+            timer = null;
         }
-        timer = new javax.swing.Timer(4000, e -> siguienteServicio());
-        timer.start();
+
+        // Solo iniciar carrusel si hay más de un servicio
+        if (serviciosSeleccionados.size() > 1) {
+            timer = new Timer(5000, e -> siguienteServicio()); // 5 segundos en lugar de 3
+            timer.start();
+            System.out.println("Carrusel iniciado - Cambio cada 5 segundos");
+        } else {
+            // Si solo hay un servicio, asegurarse de que se muestre
+            mostrarServiciosSeleccionados();
+        }
     }
 
     private void siguienteServicio() {
-        if (!serviciosSeleccionados.isEmpty()) {
+        if (!serviciosSeleccionados.isEmpty() && serviciosSeleccionados.size() > 1) {
             indiceActual = (indiceActual + 1) % serviciosSeleccionados.size();
             mostrarServiciosSeleccionados();
+            System.out.println("Cambiando a servicio: " + indiceActual);
         }
     }
 
@@ -871,8 +885,6 @@ public class NewJAgenC extends javax.swing.JFrame {
         jLabel2 = new javax.swing.JLabel();
         jTextFieldFecha1 = new javax.swing.JTextField();
         cbHora = new javax.swing.JComboBox<>();
-        jDayChooser2 = new com.toedter.calendar.JDayChooser();
-        jMonthChooser1 = new com.toedter.calendar.JMonthChooser();
         jMenuBar1 = new javax.swing.JMenuBar();
         jMenu1 = new javax.swing.JMenu();
         jMenu2 = new javax.swing.JMenu();
@@ -1059,11 +1071,7 @@ public class NewJAgenC extends javax.swing.JFrame {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(71, 71, 71)
                 .addComponent(panel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(22, 22, 22)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jDayChooser2, javax.swing.GroupLayout.PREFERRED_SIZE, 314, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jMonthChooser1, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(26, 26, 26)
+                .addGap(362, 362, 362)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGap(32, 32, 32)
@@ -1093,26 +1101,17 @@ public class NewJAgenC extends javax.swing.JFrame {
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(95, 95, 95)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel1)
-                            .addComponent(jTextFieldFecha1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jMonthChooser1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(13, 13, 13)))
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(36, 36, 36)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel2)
-                            .addComponent(cbHora, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(35, 35, 35)
-                        .addComponent(cmbServicios, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jDayChooser2, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(95, 95, 95)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(jTextFieldFecha1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(36, 36, 36)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2)
+                    .addComponent(cbHora, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(35, 35, 35)
+                .addComponent(cmbServicios, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 103, Short.MAX_VALUE)
                 .addComponent(jButton4)
                 .addGap(58, 58, 58)
                 .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -1230,7 +1229,7 @@ public class NewJAgenC extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
- 
+
     private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
         // TODO add your handling code here:
         //para arir uñas
@@ -1420,7 +1419,6 @@ public class NewJAgenC extends javax.swing.JFrame {
             case "Peinados":
                 new NewJCatalogoPeinado().setVisible(true);
                 break;
-                
         }
 
         // Cierra la ventana actual si lo deseas:
@@ -1504,7 +1502,6 @@ public class NewJAgenC extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cbHora;
     private javax.swing.JComboBox<String> cmbServicios;
     private javax.swing.JButton jButton4;
-    private com.toedter.calendar.JDayChooser jDayChooser2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel2;
@@ -1535,7 +1532,6 @@ public class NewJAgenC extends javax.swing.JFrame {
     private javax.swing.JMenuItem jMenuItem5;
     private javax.swing.JMenuItem jMenuItem6;
     private javax.swing.JMenuItem jMenuItem7;
-    private com.toedter.calendar.JMonthChooser jMonthChooser1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;

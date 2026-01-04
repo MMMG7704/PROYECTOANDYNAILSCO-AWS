@@ -27,8 +27,9 @@ public class Inicio extends javax.swing.JFrame {
         this.setLocationRelativeTo(null);
         conexion = new ConexionBD("andynails");// Inicializo la conexión a la base de datos
         this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-            this.setVisible(true);
+        this.setVisible(true);
         iniciarCarruseles();
+        AutoRecordatorio.iniciar();
 
     }
 
@@ -281,9 +282,9 @@ public class Inicio extends javax.swing.JFrame {
     private void jMenu5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenu5ActionPerformed
         // TODO add your handling code here:
 //        NewJLogin login = new NewJLogin();
-  //      login.setVisible(true);
-    //    login.setLocationRelativeTo(null);
-      //  this.dispose(); // cierra la actual
+        //      login.setVisible(true);
+        //    login.setLocationRelativeTo(null);
+        //  this.dispose(); // cierra la actual
 
     }//GEN-LAST:event_jMenu5ActionPerformed
 
@@ -304,15 +305,14 @@ public class Inicio extends javax.swing.JFrame {
                     javax.swing.JOptionPane.INFORMATION_MESSAGE);
         }
 
-       // this.dispose();
-
+        // this.dispose();
 
     }//GEN-LAST:event_jMenuItem2ActionPerformed
 
     private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
         // TODO add your handling code here:
         // Abrir catálogo de peinados - siempre permitido ver
-       NewJCatalogoPeinado catalogoPeinado = new NewJCatalogoPeinado();
+        NewJCatalogoPeinado catalogoPeinado = new NewJCatalogoPeinado();
         catalogoPeinado.setVisible(true);
 
         // Si no está logueado, deshabilitar la selección en el catálogo
@@ -324,14 +324,14 @@ public class Inicio extends javax.swing.JFrame {
                     javax.swing.JOptionPane.INFORMATION_MESSAGE);
         }
 
-       // this.dispose();
+        // this.dispose();
     }//GEN-LAST:event_jMenuItem1ActionPerformed
 
     private void jMenuItem3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem3ActionPerformed
         // TODO add your handling code here:
         // Abrir catálogo de maquillaje - siempre permitido ver
-         NewJCatalogoMaq catalogoMaq = new NewJCatalogoMaq();
-         catalogoMaq.setVisible(true);
+        NewJCatalogoMaq catalogoMaq = new NewJCatalogoMaq();
+        catalogoMaq.setVisible(true);
 
         // Si no está logueado, deshabilitar la selección en el catálogo
         if (!andynails.SesionUsuario.sesionActiva()) {
@@ -342,7 +342,7 @@ public class Inicio extends javax.swing.JFrame {
                     javax.swing.JOptionPane.INFORMATION_MESSAGE);
         }
 
-     //   this.dispose();
+        //   this.dispose();
 
     }//GEN-LAST:event_jMenuItem3ActionPerformed
 
@@ -367,24 +367,24 @@ public class Inicio extends javax.swing.JFrame {
     private void jMenuItem4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem4ActionPerformed
         // TODO add your handling code here:
         // Verificar si hay sesión activa
-    if (!andynails.SesionUsuario.sesionActiva()) {
-        javax.swing.JOptionPane.showMessageDialog(this,
-                "Debes iniciar sesión o registrarte antes de poder agendar una cita.",
-                "Acceso restringido",
-                javax.swing.JOptionPane.WARNING_MESSAGE);
-        
-        // Abrir login si no hay sesión
-        NewJLogin login = new NewJLogin();
-        login.setVisible(true);
-        login.setLocationRelativeTo(null);
-        this.dispose();
-        return;
-    }
+        if (!andynails.SesionUsuario.sesionActiva()) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Debes iniciar sesión o registrarte antes de poder agendar una cita.",
+                    "Acceso restringido",
+                    javax.swing.JOptionPane.WARNING_MESSAGE);
 
-    // Si está logueado, permitir agendar
-    NewJAgenC ventana = new NewJAgenC();
-    ventana.setVisible(true);
-    this.dispose();
+            // Abrir login si no hay sesión
+            NewJLogin login = new NewJLogin();
+            login.setVisible(true);
+            login.setLocationRelativeTo(null);
+            this.dispose();
+            return;
+        }
+
+        // Si está logueado, permitir agendar
+        NewJAgenC ventana = new NewJAgenC();
+        ventana.setVisible(true);
+        this.dispose();
 
     }//GEN-LAST:event_jMenuItem4ActionPerformed
 
@@ -401,10 +401,10 @@ public class Inicio extends javax.swing.JFrame {
     private void jMenuItem6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem6ActionPerformed
         // TODO add your handling code here:
         //login
-    NewJLogin login = new NewJLogin();
-    login.setVisible(true);
-    login.setLocationRelativeTo(null);
-    this.dispose(); // cierra la actual
+        NewJLogin login = new NewJLogin();
+        login.setVisible(true);
+        login.setLocationRelativeTo(null);
+        this.dispose(); // cierra la actual
 
     }//GEN-LAST:event_jMenuItem6ActionPerformed
 
